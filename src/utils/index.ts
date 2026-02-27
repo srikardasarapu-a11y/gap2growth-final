@@ -186,7 +186,7 @@ function getSkillWeight(skill: string, required: string[], index: number): numbe
     return 1.0;
 }
 
-// ─── Main Resume Analyzer ─────────────────────────────────────────────────
+// ─── Rule-based analyzer (legacy fallback) ────────────────────────────────
 export function analyzeResume(text: string, jobRole: string) {
     const job = JOBS[jobRole] || JOBS["ML Engineer"];
     const found = detectSkills(text);
@@ -207,43 +207,126 @@ export function analyzeResume(text: string, jobRole: string) {
         }
     });
 
-    // Weighted skill score: core skill matches count more
     const rawScore = totalWeight > 0 ? Math.round((weightedMatched / totalWeight) * 100) : 0;
-    // Bonus: extra skills found beyond role requirements add up to +10 pts
     const extraSkills = found.filter(s => !job.required.includes(s));
     const bonus = Math.min(extraSkills.length * 2, 10);
     const skillScore = clamp(rawScore + bonus);
-
     const interviewRisk = clamp(100 - skillScore + rand(-3, 3));
-
-    // Salary: use real weighted score (no artificial floor — zero means you need more work)
     const salaryMultiplier = skillScore / 100;
     const currentSalary = Math.round(job.baseSalary * salaryMultiplier * 0.9);
     const potentialSalary = Math.round(job.baseSalary * 1.15);
-
-    // DNA score = blend of skill score + some randomness for other factors (soft skills etc)
     const softSkillBonus = found.includes("Communication") || found.includes("Leadership")
         || found.includes("Agile") ? rand(3, 7) : 0;
     const dnaScore = clamp(Math.round(skillScore * 0.85 + rand(2, 8) + softSkillBonus));
     const peerPercentile = clamp(rand(dnaScore - 12, dnaScore + 8));
 
     return {
-        found,
-        missing,
-        matched,
-        skillScore,
-        interviewRisk,
-        currentSalary,
-        potentialSalary,
-        dnaScore,
-        peerPercentile,
-        job,
-        jobRole,
-        // Extra metadata for transparency
+        found, missing, matched, skillScore, interviewRisk,
+        currentSalary, potentialSalary, dnaScore, peerPercentile,
+        job, jobRole,
         totalSkillsFound: found.length,
         extraSkillsCount: extraSkills.length,
         matchedWeight: Math.round((weightedMatched / totalWeight) * 100),
+        aiPowered: false,
     };
+}
+
+// ─── Auth & Session helpers ──────────────────────────────────────────────────
+const AI_BACKEND = "http://localhost:8000";
+
+export const getStoredToken = (): string | null => localStorage.getItem("g2g_token");
+export const storeToken = (t: string) => localStorage.setItem("g2g_token", t);
+export const clearToken = () => localStorage.removeItem("g2g_token");
+
+export async function register(name: string, email: string, password: string) {
+    const res = await fetch(`${AI_BACKEND}/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Registration failed.");
+    return data as { token: string; user: { id: string; name: string; email: string } };
+}
+
+export async function login(email: string, password: string) {
+    const res = await fetch(`${AI_BACKEND}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Invalid email or password.");
+    return data as { token: string; user: { id: string; name: string; email: string } };
+}
+
+export async function getMe(token: string) {
+    const res = await fetch(`${AI_BACKEND}/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) throw new Error("Session expired.");
+    return res.json() as Promise<{ id: string; name: string; email: string }>;
+}
+
+export async function getAnalysisHistory(token: string) {
+    const res = await fetch(`${AI_BACKEND}/analyses`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return [];
+    return res.json() as Promise<any[]>;
+}
+
+// ─── AI-powered analyzer (calls Python backend) ───────────────────────────
+
+export async function analyzeResumeAI(
+    resumeText: string,
+    jobRole: string,
+    jobDescription = "",
+    onFallback?: () => void,
+    fileName = "",
+) {
+    try {
+        const token = getStoredToken();
+        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+
+        const res = await fetch(`${AI_BACKEND}/analyze`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ resumeText, jobRole, jobDescription, fileName }),
+            signal: AbortSignal.timeout(15000),
+        });
+        if (!res.ok) throw new Error(`Backend returned ${res.status}`);
+        const data = await res.json();
+
+        // Normalize backend response to match Dashboard expectations
+        const job = JOBS[jobRole] || {
+            required: data.job?.required || [],
+            baseSalary: data.job?.baseSalary || 1000000,
+            growth: data.job?.growth || 20,
+        };
+        return {
+            ...data,
+            job,
+            jobRole,
+            aiPowered: true,
+            confidence: data.confidence ?? null,
+        };
+    } catch (err) {
+        console.warn("[AI] Backend unavailable, falling back to rule-based engine:", err);
+        onFallback?.();
+        return { ...analyzeResume(resumeText, jobRole), aiPowered: false };
+    }
+}
+
+export async function checkAIBackend(): Promise<boolean> {
+    try {
+        const res = await fetch(`${AI_BACKEND}/health`, { signal: AbortSignal.timeout(2000) });
+        return res.ok;
+    } catch {
+        return false;
+    }
 }
 
 // ─── Forecast & Roadmap helpers (unchanged) ───────────────────────────────

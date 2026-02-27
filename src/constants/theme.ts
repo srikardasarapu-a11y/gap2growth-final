@@ -1,16 +1,54 @@
 export const THEMES = {
-    dark: {
-        bg: "#080c14", card: "#0d1421", card2: "#111827", border: "#1a2540",
-        accent: "#3b82f6", accent2: "#7c3aed", accent3: "#10b981",
-        warn: "#f59e0b", danger: "#ef4444", text: "#e2e8f0", muted: "#64748b",
-        white: "#ffffff", subtext: "#94a3b8", inputBg: "#1a2540",
-        navBg: "#0d1421", tagBg: "#1e293b", hover: "#1e293b",
-    },
     light: {
-        bg: "#f1f5f9", card: "#ffffff", card2: "#f8fafc", border: "#e2e8f0",
-        accent: "#2563eb", accent2: "#7c3aed", accent3: "#059669",
-        warn: "#d97706", danger: "#dc2626", text: "#1e293b", muted: "#64748b",
-        white: "#1e293b", subtext: "#475569", inputBg: "#f1f5f9",
-        navBg: "#ffffff", tagBg: "#f1f5f9", hover: "#f8fafc",
+        bg: "#f5f4f9",
+        text: "#0d0d1a",
+        muted: "#374151",        // was #6b7280 — much darker for contrast
+        subtext: "#4b5563",      // was #9ca3af — darker
+        border: "#d1cfe8",       // slightly richer border
+        navBg: "#ffffff",
+        tagBg: "#ede9f8",
+        inputBg: "#faf9ff",
+        cardBg: "#ffffff",
+        // Accents
+        accent: "#db2777",
+        accent2: "#4f46e5",
+        accent3: "#047857",      // darker emerald for contrast on light bg
+        warn: "#b45309",         // darker amber
+        danger: "#b91c1c",       // darker red
+        // Sidebar (always deep dark)
+        sidebarBg: "#0d0d1a",
+        sidebarBorder: "#1a1a2e",
+        sidebarText: "#c4c4d8",  // brighter sidebar text
+        sidebarMuted: "#6a6a8a",
+        sidebarActive: "#fff0f8",
+        sidebarActiveText: "#0d0d1a",
+        sidebarHover: "#1a1a2e",
+        sidebarAccent: "#ec4899",
+    },
+    dark: {
+        bg: "#0d0d1a",
+        text: "#f1f0ff",
+        muted: "#b0b8c8",        // was #94a3b8 — brighter for dark bg contrast
+        subtext: "#8892a4",      // was #64748b — brighter
+        border: "#1e293b",
+        navBg: "#111128",
+        tagBg: "#1a1a2e",
+        inputBg: "#111128",
+        cardBg: "#13132a",
+        // Accents (brighter for dark bg readability)
+        accent: "#f472b6",
+        accent2: "#818cf8",
+        accent3: "#34d399",
+        warn: "#fbbf24",
+        danger: "#f87171",
+        // Sidebar (slightly different from content)
+        sidebarBg: "#080813",
+        sidebarBorder: "#1a1a2e",
+        sidebarText: "#b0b0d0",  // bright enough to read
+        sidebarMuted: "#5a5a7a",
+        sidebarActive: "#1a1a3e",
+        sidebarActiveText: "#f472b6",
+        sidebarHover: "#13132a",
+        sidebarAccent: "#f472b6",
     },
 };

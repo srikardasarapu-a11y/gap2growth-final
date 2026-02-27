@@ -9,7 +9,7 @@ function ImpulseCard({ ins, T }: any) {
     const cc = CAT_CFG[ins.category] || { color: T.muted, bg: T.inputBg };
     return (
         <div onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
-            style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: "20px 22px", cursor: "pointer", transition: "all .2s", transform: hov ? "translateY(-3px)" : "translateY(0)", boxShadow: hov ? `0 10px 28px ${T.accent}18` : `0 1px 4px rgba(0,0,0,0.05)` }}
+            style={{ background: T.cardBg, border: `1px solid ${T.border}`, borderRadius: 14, padding: "20px 22px", cursor: "pointer", transition: "all .2s", transform: hov ? "translateY(-3px)" : "translateY(0)", boxShadow: hov ? `0 10px 28px ${T.accent}18` : `0 1px 4px rgba(0,0,0,0.05)` }}
             onClick={() => setOpen(o => !o)}>
             <Row justify="space-between" style={{ marginBottom: 10, flexWrap: "wrap", gap: 6 }}>
                 <Row gap={8}><span style={{ background: cc.bg, color: cc.color, borderRadius: 6, padding: "2px 9px", fontSize: 11, fontWeight: 600 }}>{ins.category}</span><Txt sz={11} c={T.muted}>{ins.date}</Txt></Row>
@@ -72,7 +72,7 @@ export function IndustryPulseTab({ T }: any) {
             </Grid>
             <Row gap={6} wrap style={{ marginBottom: 18 }}>
                 {filters.map(f => (
-                    <button key={f} onClick={() => setFilter(f)} style={{ padding: "5px 14px", borderRadius: 99, fontSize: 12, fontWeight: 600, cursor: "pointer", transition: "all .15s", border: filter === f ? "none" : `1px solid ${T.border}`, background: filter === f ? `linear-gradient(135deg,${T.accent2},${T.accent})` : T.card, color: filter === f ? "#fff" : T.muted, boxShadow: filter === f ? `0 2px 8px ${T.accent}44` : "none" }}>{f}</button>
+                    <button key={f} onClick={() => setFilter(f)} style={{ padding: "5px 14px", borderRadius: 99, fontSize: 12, fontWeight: 600, cursor: "pointer", transition: "all .15s", border: filter === f ? "none" : `1px solid ${T.border}`, background: filter === f ? `linear-gradient(135deg,${T.accent2},${T.accent})` : T.cardBg, color: filter === f ? "#fff" : T.muted, boxShadow: filter === f ? `0 2px 8px ${T.accent}44` : "none" }}>{f}</button>
                 ))}
                 <Txt sz={12} c={T.muted} style={{ marginLeft: "auto", alignSelf: "center" }}>{filtered.length} insight{filtered.length !== 1 ? "s" : ""}</Txt>
             </Row>

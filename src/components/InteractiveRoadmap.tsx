@@ -147,7 +147,7 @@ export function InteractiveRoadmap({ jobRole, found = [], missing = [], T }: any
                         {rm.totalWeeks} weeks
                     </span>
                     <a href={rm.sourceUrl} target="_blank" rel="noopener noreferrer"
-                        style={{ marginLeft: "auto", fontSize: 11, color: T.muted, textDecoration: "none", display: "flex", alignItems: "center", gap: 4, background: T.card, border: `1px solid ${T.border}`, borderRadius: 20, padding: "4px 12px" }}>
+                        style={{ marginLeft: "auto", fontSize: 11, color: T.muted, textDecoration: "none", display: "flex", alignItems: "center", gap: 4, background: T.cardBg, border: `1px solid ${T.border}`, borderRadius: 20, padding: "4px 12px" }}>
                         🔗 roadmap.sh
                     </a>
                 </div>
@@ -155,7 +155,7 @@ export function InteractiveRoadmap({ jobRole, found = [], missing = [], T }: any
             </div>
 
             {/* ── Overall Progress Bar ── */}
-            <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: "18px 20px", marginBottom: 22 }}>
+            <div style={{ background: T.cardBg, border: `1px solid ${T.border}`, borderRadius: 14, padding: "18px 20px", marginBottom: 22 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
                     <div>
                         <span style={{ fontSize: 16, fontWeight: 800, color: T.text }}>Your Progress</span>
@@ -175,7 +175,7 @@ export function InteractiveRoadmap({ jobRole, found = [], missing = [], T }: any
                         return (
                             <button key={lvl.level}
                                 onClick={() => setActiveLevel(p => p === lvl.level ? null : lvl.level)}
-                                style={{ flex: 1, minWidth: 110, background: activeLevel === lvl.level ? lvl.color + "22" : T.card, border: `1px solid ${activeLevel === lvl.level ? lvl.color : T.border}`, borderRadius: 10, padding: "10px 12px", cursor: "pointer", textAlign: "left", transition: "all .2s" }}>
+                                style={{ flex: 1, minWidth: 110, background: activeLevel === lvl.level ? lvl.color + "22" : T.cardBg, border: `1px solid ${activeLevel === lvl.level ? lvl.color : T.border}`, borderRadius: 10, padding: "10px 12px", cursor: "pointer", textAlign: "left", transition: "all .2s" }}>
                                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
                                     <span style={{ fontSize: 12, fontWeight: 700, color: lvl.color }}>{lvl.icon} {lvl.level}</span>
                                     <span style={{ fontSize: 12, fontWeight: 700, color: lvl.color }}>{lvlPct}%</span>
@@ -217,7 +217,7 @@ export function InteractiveRoadmap({ jobRole, found = [], missing = [], T }: any
                                 const topicIds = topic.skills.map(s => `${lvl.level}::${topic.area}::${s.name}`);
                                 const topicDone = topicIds.filter(id => done.has(id)).length;
                                 return (
-                                    <div key={topic.area} style={{ background: T.card, border: `1px solid ${T.border}`, borderLeft: `4px solid ${lvl.color}`, borderRadius: 12, overflow: "hidden" }}>
+                                    <div key={topic.area} style={{ background: T.cardBg, border: `1px solid ${T.border}`, borderLeft: `4px solid ${lvl.color}`, borderRadius: 12, overflow: "hidden" }}>
                                         {/* Topic header */}
                                         <div style={{ background: lvl.color + "12", padding: "11px 14px", borderBottom: `1px solid ${T.border}` }}>
                                             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -259,7 +259,7 @@ export function InteractiveRoadmap({ jobRole, found = [], missing = [], T }: any
             })}
 
             {/* ── Legend ── */}
-            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", padding: "12px 16px", background: T.card, border: `1px solid ${T.border}`, borderRadius: 10 }}>
+            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", padding: "12px 16px", background: T.cardBg, border: `1px solid ${T.border}`, borderRadius: 10 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: T.text }}>Legend:</span>
                 {[["✓", "#10b981", "Completed by you"], ["HAVE IT", "#3b82f6", "Detected in resume"], ["GAP", "#ef4444", "Missing skill"], ["⬜", "#64748b", "Not yet started"]].map(([badge, c, label]) => (
                     <div key={label} style={{ display: "flex", alignItems: "center", gap: 6 }}>

@@ -35,7 +35,7 @@ export function PDFUpload({ onFileReady, T }: any) {
                         <div style={{ fontSize: 36, marginBottom: 6 }}>✅</div>
                         <Txt sz={14} w={700} c={T.accent3} mb={4}>{file.name}</Txt>
                         <Txt sz={11} c={T.muted} mb={10}>{(file.size / 1024 / 1024).toFixed(2)} MB / 5 MB</Txt>
-                        <div style={{ maxWidth: 220, margin: "0 auto 10px" }}><Progress pct={pct} color={barC} h={5} /><Row justify="space-between" style={{ marginTop: 3 }}><Txt sz={9} c={T.muted}>0 MB</Txt><Txt sz={9} c={barC} w={600}>{(file.size / 1024 / 1024).toFixed(2)} MB</Txt><Txt sz={9} c={T.muted}>5 MB</Txt></Row></div>
+                        <div style={{ maxWidth: 220, margin: "0 auto 10px" }}><Progress pct={pct} color={barC} h={5} T={T} /><Row justify="space-between" style={{ marginTop: 3 }}><Txt sz={9} c={T.muted}>0 MB</Txt><Txt sz={9} c={barC} w={600}>{(file.size / 1024 / 1024).toFixed(2)} MB</Txt><Txt sz={9} c={T.muted}>5 MB</Txt></Row></div>
                         <Badge color={T.accent3}>✓ Parsed</Badge>
                         <Txt sz={10} c={T.muted} style={{ marginTop: 8 }}>Click to replace</Txt>
                     </div>
