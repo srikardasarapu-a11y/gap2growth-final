@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Txt, Row, Grid, Card, Badge, Progress } from "./ui/Primitives";
 import { BarChart, LineChart, RadarChart } from "./charts/Charts";
 import { IndustryPulseTab } from "./IndustryPulseTab";
@@ -9,11 +9,26 @@ import { MockInterviewTab } from "./MockInterviewTab";
 
 export function Dashboard({ result, user, fileName, onReset, T, activeTab }: any) {
     const { found, missing, matched, skillScore, interviewRisk, currentSalary, potentialSalary, dnaScore, peerPercentile, job, jobRole } = result;
-    const roadmap = genRoadmap(missing);
-    const forecast = genForecast(found[0] || "Python");
     const topCourses = COURSES.filter(c => missing.includes(c.skill) || found.slice(0, 2).includes(c.skill)).slice(0, 6);
     const radarLabels = ["Python", "ML", "Cloud", "Web", "Data", "NLP"];
-    const radarVals = radarLabels.map(l => found.find((f: string) => f.toLowerCase().includes(l.toLowerCase().slice(0, 4))) ? rand(55, 90) : rand(10, 30));
+
+    // Memoize ALL random values — prevents fluctuation on hover/re-render
+    const stable = useMemo(() => ({
+        radarVals: radarLabels.map(l =>
+            found.find((f: string) => f.toLowerCase().includes(l.toLowerCase().slice(0, 4)))
+                ? rand(55, 90) : rand(10, 30)
+        ),
+        demandPcts: found.slice(0, 4).map(() => rand(18, 45)),
+        skillLevels: found.slice(0, 8).map((s: string) => SKILL_DB[s] || rand(50, 80)),
+        obsRisks: found.slice(0, 5).map(() => rand(5, 40)),
+        gapSeverity: missing.slice(0, 6).map(() => rand(40, 90)),
+        marketAlign: rand(55, 80),
+        resumeQual: rand(60, 85),
+        forecasts: found.slice(0, 4).map((s: string) => genForecast(s)),
+        roadmap: genRoadmap(missing),
+    }), [result]); // only recompute when result changes
+
+    const radarVals = stable.radarVals;
 
     // ── Stat card component — full gradient background ──
     const StatCard = ({ icon, label, value, color, color2, sub }: any) => (
@@ -75,8 +90,8 @@ export function Dashboard({ result, user, fileName, onReset, T, activeTab }: any
                             {[
                                 { l: "Skill Coverage", p: skillScore, c: T.accent3 },
                                 { l: "Interview Readiness", p: 100 - interviewRisk, c: T.accent },
-                                { l: "Market Alignment", p: rand(55, 80), c: "#8b5cf6" },
-                                { l: "Resume Quality", p: rand(60, 85), c: T.warn },
+                                { l: "Market Alignment", p: stable.marketAlign, c: "#8b5cf6" },
+                                { l: "Resume Quality", p: stable.resumeQual, c: T.warn },
                             ].map(r => (
                                 <div key={r.l} style={{ marginBottom: 10 }}>
                                     <Row justify="space-between" style={{ marginBottom: 3 }}><Txt sz={12} c={T.muted}>{r.l}</Txt><Txt sz={12} c={r.c} w={600}>{r.p}%</Txt></Row>
@@ -99,8 +114,8 @@ export function Dashboard({ result, user, fileName, onReset, T, activeTab }: any
                         </Card>
                         <Card T={T}>
                             <Txt sz={14} w={700} c={T.text} mb={14}>Proficiency Breakdown</Txt>
-                            {found.slice(0, 8).map((s: string) => {
-                                const lvl = SKILL_DB[s] || rand(50, 80); return (
+                            {found.slice(0, 8).map((s: string, i: number) => {
+                                const lvl = stable.skillLevels[i]; return (
                                     <div key={s} style={{ marginBottom: 12 }}>
                                         <Row justify="space-between" style={{ marginBottom: 4 }}>
                                             <Txt sz={13} c={T.text}>{s}</Txt>
@@ -113,8 +128,8 @@ export function Dashboard({ result, user, fileName, onReset, T, activeTab }: any
                         </Card>
                         <Card T={T}>
                             <Txt sz={14} w={700} c={T.text} mb={14}>🔴 Obsolescence Risk</Txt>
-                            {found.slice(0, 5).map((s: string) => {
-                                const risk = rand(5, 40); return (
+                            {found.slice(0, 5).map((s: string, i: number) => {
+                                const risk = stable.obsRisks[i]; return (
                                     <Row key={s} justify="space-between" style={{ marginBottom: 10 }}>
                                         <Txt sz={13} c={T.text}>{s}</Txt>
                                         <Row gap={8}><Progress pct={risk} color={risk > 30 ? T.danger : risk > 15 ? T.warn : T.accent3} h={6} T={T} style={{ width: 80 }} /><Badge color={risk > 30 ? T.danger : risk > 15 ? T.warn : T.accent3}>{risk > 30 ? "High" : risk > 15 ? "Med" : "Low"}</Badge></Row>
@@ -124,7 +139,7 @@ export function Dashboard({ result, user, fileName, onReset, T, activeTab }: any
                         </Card>
                         <Card T={T}>
                             <Txt sz={14} w={700} c={T.text} mb={14}>💡 Skill Gap Severity</Txt>
-                            <BarChart T={T} labels={missing.slice(0, 6)} values={missing.slice(0, 6).map(() => rand(40, 90))} colors={[T.danger, T.warn, "#8b5cf6", T.accent, T.accent3, "#ec4899"]} height={150} />
+                            <BarChart T={T} labels={missing.slice(0, 6)} values={stable.gapSeverity} colors={[T.danger, T.warn, "#8b5cf6", T.accent, T.accent3, "#ec4899"]} height={150} />
                         </Card>
                     </Grid>
                 </div>
@@ -170,10 +185,10 @@ export function Dashboard({ result, user, fileName, onReset, T, activeTab }: any
                 <div>
                     <Txt sz={20} w={800} c={T.text} mb={18}>📈 Skill Demand Forecast 2024–2029</Txt>
                     <Grid cols="1fr 1fr" gap={16}>
-                        {found.slice(0, 4).map((skill: string) => {
-                            const fc = genForecast(skill); return (
+                        {found.slice(0, 4).map((skill: string, i: number) => {
+                            const fc = stable.forecasts[i]; return (
                                 <Card T={T} key={skill}>
-                                    <Row justify="space-between" style={{ marginBottom: 10 }}><Txt sz={14} w={700} c={T.text}>{skill}</Txt><Badge color={T.accent3}>+{rand(18, 45)}% demand</Badge></Row>
+                                    <Row justify="space-between" style={{ marginBottom: 10 }}><Txt sz={14} w={700} c={T.text}>{skill}</Txt><Badge color={T.accent3}>+{stable.demandPcts[i]}% demand</Badge></Row>
                                     <LineChart T={T} series={[{ label: "Demand", data: fc.map(f => f.demand), color: T.accent }]} labels={fc.map(f => f.year.toString())} height={135} />
                                 </Card>
                             );
@@ -241,7 +256,7 @@ export function Dashboard({ result, user, fileName, onReset, T, activeTab }: any
                         {[
                             { t: "🧬 Skills", c: <Grid cols="1fr 1fr" gap={12}><div><Txt sz={12} c={T.muted} mb={7}>Matched</Txt><Row gap={6} wrap>{matched.map((s: string) => <Badge key={s} color={T.accent3}>{s}</Badge>)}</Row></div><div><Txt sz={12} c={T.muted} mb={7}>Missing</Txt><Row gap={6} wrap>{missing.map((s: string) => <Badge key={s} color={T.danger}>{s}</Badge>)}</Row></div></Grid> },
                             { t: "💰 Salary (₹ INR)", c: <Grid cols="1fr 1fr 1fr" gap={10}>{[["Current", INR(currentSalary), T.warn], ["Target", INR(job.baseSalary), T.accent], ["Potential", INR(potentialSalary), T.accent3]].map(([l, v, c]) => <div key={l as string} style={{ background: T.inputBg, borderRadius: 8, padding: 14, textAlign: "center" }}><Txt sz={18} w={800} c={c} mb={4}>{v}</Txt><Txt sz={11} c={T.muted}>{l}</Txt></div>)}</Grid> },
-                            { t: "🗺️ Roadmap", c: <div>{roadmap.map((p, i) => <Row key={i} gap={10} style={{ marginBottom: 7 }}><Badge color={T.accent}>Phase {i + 1}: {p.phase}</Badge><Txt sz={12} c={T.muted}>Wks {p.weeks} — {p.tasks.map((t: any) => t.skill).join(", ")}</Txt></Row>)}</div> },
+                            { t: "🗺️ Roadmap", c: <div>{stable.roadmap.map((p: any, i: number) => <Row key={i} gap={10} style={{ marginBottom: 7 }}><Badge color={T.accent}>Phase {i + 1}: {p.phase}</Badge><Txt sz={12} c={T.muted}>Wks {p.weeks} — {p.tasks.map((t: any) => t.skill).join(", ")}</Txt></Row>)}</div> },
                         ].map(s => (
                             <div key={s.t} style={{ marginBottom: 22 }}>
                                 <Txt sz={14} w={700} c={T.text} mb={10}>{s.t}</Txt>

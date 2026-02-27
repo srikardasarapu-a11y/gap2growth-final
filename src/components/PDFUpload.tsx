@@ -52,7 +52,7 @@ export function PDFUpload({ onFileReady, T }: any) {
             {file && !err && (
                 <Row justify="space-between" style={{ marginTop: 10, background: T.inputBg, borderRadius: 8, padding: "10px 14px" }}>
                     <Row gap={8}><span>📄</span><div><Txt sz={12} c={T.text} w={600}>{file.name}</Txt><Txt sz={10} c={T.muted}>{new Date(file.lastModified).toLocaleDateString()}</Txt></div></Row>
-                    <button onClick={e => { e.stopPropagation(); setFile(null); setPreview(""); onFileReady("", ""); }} style={{ background: "none", border: `1px solid ${T.danger}44`, color: T.danger, borderRadius: 6, padding: "3px 9px", cursor: "pointer", fontSize: 12 }}>✕</button>
+                    <button onClick={e => { e.stopPropagation(); setFile(null); setPreview(""); onFileReady("", null); }} style={{ background: "none", border: `1px solid ${T.danger}44`, color: T.danger, borderRadius: 6, padding: "3px 9px", cursor: "pointer", fontSize: 12 }}>✕</button>
                 </Row>
             )}
             {preview && <div style={{ marginTop: 10, background: T.inputBg, borderRadius: 8, padding: 10, maxHeight: 80, overflowY: "auto" }}><Txt sz={11} c={T.muted} style={{ fontFamily: "monospace", lineHeight: 1.6 }}>{preview}</Txt></div>}
